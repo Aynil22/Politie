@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Politie</title>
+
+<style>
+body{
+font-family:Arial;
+background:#0a1a2f;
+color:white;
+margin:0;
+}
+
+header{
+background:#001f4d;
+padding:20px;
+text-align:center;
+border-bottom:4px solid gold;
+}
+
+.container{
+padding:20px;
+}
+
+input,select{
+display:block;
+width:95%;
+margin:10px auto;
+padding:10px;
+border-radius:6px;
+border:none;
+}
+
+button{
+padding:12px 20px;
+background:#0047ab;
+color:white;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+display:block;
+margin:auto;
+}
+
+button:hover{
+background:#003580;
+}
+
+.card{
+background:#122a4d;
+padding:15px;
+margin:15px 0;
+border-radius:10px;
+border-left:5px solid gold;
+}
+
+img{
+width:100%;
+border-radius:8px;
+margin-top:10px;
+}
+
+.delete{
+background:red;
+margin-top:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>🚔 Politie</h1>
+<p>Officieel eenheid Politie</p>
+</header>
+
+<div class="container">
+
+<h2>Nieuwe Crimineel</h2>
+
+<input id="naam" placeholder="Naam">
+<input id="misdaad" placeholder="Misdaad">
+
+<select id="gevaar">
+<option>Laag</option>
+<option>Normaal</option>
+<option>Hoog</option>
+<option>Zeer gevaarlijk</option>
+</select>
+
+<select id="status">
+<option>Gezocht</option>
+<option>Gearresteerd</option>
+<option>Vrijgelaten</option>
+</select>
+
+<input type="file" id="foto">
+
+<button onclick="toevoegen()">Toevoegen</button>
+
+<h2>Criminele lijst</h2>
+
+<div id="lijst"></div>
+
+</div>
+
+<script>
+
+let criminelen = JSON.parse(localStorage.getItem("criminelen")) || [];
+
+function toevoegen(){
+
+let naam=document.getElementById("naam").value;
+let misdaad=document.getElementById("misdaad").value;
+let gevaar=document.getElementById("gevaar").value;
+let status=document.getElementById("status").value;
+let fotoInput=document.getElementById("foto");
+
+if(!naam || !misdaad){
+alert("Vul naam en misdaad in");
+return;
+}
+
+let reader = new FileReader();
+
+reader.onload=function(){
+
+let crimineel={
+naam:naam,
+misdaad:misdaad,
+gevaar:gevaar,
+status:status,
+foto:reader.result
+};
+
+criminelen.push(crimineel);
+
+localStorage.setItem("criminelen",JSON.stringify(criminelen));
+
+toon();
+
+};
+
+if(fotoInput.files[0]){
+reader.readAsDataURL(fotoInput.files[0]);
+}else{
+
+let crimineel={
+naam:naam,
+misdaad:misdaad,
+gevaar:gevaar,
+status:status,
+foto:null
+};
+
+criminelen.push(crimineel);
+
+localStorage.setItem("criminelen",JSON.stringify(criminelen));
+
+toon();
+
+}
+
+}
+
+function verwijder(i){
+
+criminelen.splice(i,1);
+
+localStorage.setItem("criminelen",JSON.stringify(criminelen));
+
+toon();
+
+}
+
+function toon(){
+
+let lijst=document.getElementById("lijst");
+
+lijst.innerHTML="";
+
+criminelen.forEach((c,i)=>{
+
+lijst.innerHTML+=`
+<div class="card">
+<h3>${c.naam}</h3>
+<p><b>Misdaad:</b> ${c.misdaad}</p>
+<p><b>Gevaar:</b> ${c.gevaar}</p>
+<p><b>Status:</b> ${c.status}</p>
+${c.foto ? `<img src="${c.foto}">` : ""}
+<button class="delete" onclick="verwijder(${i})">Verwijderen</button>
+</div>
+`;
+
+});
+
+}
+
+toon();
+
+</script>
+
+</body>
+</html>
